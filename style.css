@@ -224,21 +224,13 @@ input:focus {
   outline: 2px solid var(--accent-hover);
   outline-offset: 2px;
 }
-.room-code .label {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--text3);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
 .copied { color: var(--green); font-size: 0.8rem; font-weight: 600; }
 
 /* --- Upload area --- */
 .upload-area {
   border: 2px dashed var(--border);
   border-radius: var(--radius-lg);
-  padding: 52px 24px;
+  padding: 32px 24px;
   text-align: center;
   cursor: pointer;
   transition: border-color var(--transition), background var(--transition), box-shadow var(--transition), transform var(--transition);
@@ -256,14 +248,9 @@ input:focus {
   box-shadow: 0 0 0 4px var(--accent-glow), var(--shadow-lg);
   transform: scale(1.01);
 }
-.upload-area .icon {
-  font-size: 2.8rem;
-  margin-bottom: 12px;
-  display: block;
-  transition: transform var(--transition);
-}
-.upload-area p { color: var(--text2); text-wrap: pretty; }
+.upload-area p { color: var(--text2); }
 .upload-area p strong { color: var(--text); }
+.upload-hint { font-size: 0.8rem; margin-top: 4px; color: var(--text3); }
 
 /* --- Progress --- */
 .upload-progress {
@@ -332,7 +319,11 @@ input:focus {
 }
 
 .file-icon {
-  font-size: 1.6rem;
+  font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--text3);
   flex-shrink: 0;
   width: 40px;
   height: 40px;
@@ -379,15 +370,10 @@ input:focus {
 
 .empty-state {
   text-align: center;
-  padding: 56px 24px;
+  padding: 40px 24px;
   color: var(--text3);
 }
-.empty-state .icon {
-  font-size: 3.5rem;
-  margin-bottom: 16px;
-  opacity: 0.6;
-}
-.empty-state p { font-size: 0.95rem; text-wrap: pretty; }
+.empty-state p { font-size: 0.9rem; }
 
 /* --- Nickname bar --- */
 .nickname-bar {
@@ -478,7 +464,6 @@ input:focus {
     transform: translateY(-1px);
     box-shadow: var(--shadow);
   }
-  .upload-area:hover .icon { transform: translateY(-2px); }
   .file-item:hover {
     border-color: var(--border-hover);
     box-shadow: var(--shadow-sm);
@@ -513,6 +498,6 @@ input:focus {
   .file-item { flex-wrap: wrap; gap: 10px; }
   .file-actions { width: 100%; }
   .file-actions button { flex: 1; text-align: center; }
-  .upload-area { padding: 40px 20px; }
+  .upload-area { padding: 24px 20px; }
   .toast { left: 16px; right: 16px; bottom: 16px; text-align: center; }
 }
