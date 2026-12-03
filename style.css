@@ -280,7 +280,7 @@ input:focus {
   border-radius: 2px;
 }
 
-/* --- File list --- */
+/* --- File grid --- */
 .section-title {
   font-size: 0.85rem;
   font-weight: 600;
@@ -303,56 +303,68 @@ input:focus {
   letter-spacing: 0;
 }
 
-.file-list { list-style: none; }
+.file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
 
-.file-item {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
+.file-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  margin-bottom: 8px;
-  transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+  overflow: hidden;
+  transition: border-color var(--transition), box-shadow var(--transition);
   animation: fadeSlideIn 0.3s ease-out both;
 }
 
-.file-icon {
-  font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: var(--text3);
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+.file-preview {
+  aspect-ratio: 4/3;
+  background: var(--surface2);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--surface2);
-  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.file-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.file-preview-label {
+  font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text3);
+  letter-spacing: 1px;
 }
 
-.file-info { flex: 1; min-width: 0; }
+.file-card-info {
+  padding: 10px 12px 0;
+}
 .file-name {
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.82rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .file-meta {
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   color: var(--text3);
   margin-top: 2px;
   font-variant-numeric: tabular-nums;
 }
 
-.file-actions { display: flex; gap: 6px; flex-shrink: 0; }
-.file-actions button {
-  padding: 8px 14px;
-  font-size: 0.82rem;
+.file-card-actions {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px 10px;
+}
+.file-card-actions button {
+  flex: 1;
+  padding: 6px;
+  font-size: 0.75rem;
   font-weight: 500;
   background: var(--surface2);
   color: var(--text2);
@@ -360,15 +372,15 @@ input:focus {
   border: 1px solid var(--border);
   border-radius: 6px;
   transition: border-color var(--transition), color var(--transition), background var(--transition), transform 150ms ease-out;
-  min-height: 36px;
 }
-.file-actions button:active { transform: scale(0.96); }
-.file-actions button:focus-visible {
+.file-card-actions button:active { transform: scale(0.96); }
+.file-card-actions button:focus-visible {
   outline: 2px solid var(--accent-hover);
   outline-offset: 2px;
 }
 
 .empty-state {
+  grid-column: 1 / -1;
   text-align: center;
   padding: 40px 24px;
   color: var(--text3);
@@ -464,17 +476,16 @@ input:focus {
     transform: translateY(-1px);
     box-shadow: var(--shadow);
   }
-  .file-item:hover {
+  .file-card:hover {
     border-color: var(--border-hover);
     box-shadow: var(--shadow-sm);
-    transform: translateX(2px);
   }
-  .file-actions button:hover {
+  .file-card-actions button:hover {
     border-color: var(--accent);
     color: var(--accent-hover);
     background: var(--accent-glow);
   }
-  .file-actions .delete-btn:hover {
+  .file-card-actions .delete-btn:hover {
     border-color: var(--red);
     color: var(--red);
     background: var(--red-glow);
@@ -495,9 +506,7 @@ input:focus {
   .landing h1 { font-size: 1.8rem; }
   .card { padding: 24px 20px; }
   .room-header { flex-direction: column; align-items: flex-start; }
-  .file-item { flex-wrap: wrap; gap: 10px; }
-  .file-actions { width: 100%; }
-  .file-actions button { flex: 1; text-align: center; }
+  .file-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .upload-area { padding: 24px 20px; }
   .toast { left: 16px; right: 16px; bottom: 16px; text-align: center; }
 }
