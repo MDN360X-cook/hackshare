@@ -3,40 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HackShare — Team File Sharing</title>
+  <title>hackshare</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="landing">
-    <h1>📁 Hack<span>Share</span></h1>
-    <p class="sub">Drop files, your team sees them instantly. No WhatsApp needed.</p>
+    <h1>hackshare</h1>
+    <p class="sub">Share files with your team, live.</p>
 
-    <div class="cards">
-      <!-- Create Room -->
-      <div class="card">
-        <h2>🚀 Create a Room</h2>
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="create" onclick="switchTab('create')">New room</button>
+        <button class="tab" data-tab="join" onclick="switchTab('join')">Join room</button>
+      </div>
+
+      <div class="tab-panel active" id="panel-create">
         <input type="text" id="teamName" placeholder="Team name" maxlength="40">
-        <input type="text" id="yourName" placeholder="Your nickname" maxlength="20">
-        <button class="btn" id="createBtn" onclick="createRoom()">Create Room</button>
+        <input type="text" id="yourName" placeholder="Your name" maxlength="20">
+        <button class="btn" id="createBtn" onclick="createRoom()">Go</button>
         <div class="error" id="createError"></div>
       </div>
 
-      <!-- Join Room -->
-      <div class="card">
-        <h2>🔗 Join a Room</h2>
-        <input type="text" id="roomCode" placeholder="Room code (e.g. ABC123)" maxlength="6"
-               style="text-transform:uppercase; letter-spacing:3px; text-align:center; font-family:monospace; font-size:1.2rem;">
-        <input type="text" id="joinName" placeholder="Your nickname" maxlength="20">
-        <button class="btn btn-outline" id="joinBtn" onclick="joinRoom()">Join Room</button>
+      <div class="tab-panel" id="panel-join">
+        <input type="text" id="roomCode" placeholder="ABC123" maxlength="6"
+               style="text-transform:uppercase; letter-spacing:3px; text-align:center; font-family:'SF Mono','Cascadia Code','Consolas',monospace; font-size:1.1rem;">
+        <input type="text" id="joinName" placeholder="Your name" maxlength="20">
+        <button class="btn" id="joinBtn" onclick="joinRoom()">Join</button>
         <div class="error" id="joinError"></div>
       </div>
+
+      <p class="hint">No signup needed</p>
     </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/uuid/8.3.2/uuid.min.js"></script>
   <script>
     const SUPABASE_URL = 'https://rcxmtjswdlsrlfakzvmu.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_POPydw7i9UNnLmaQtfFOiw_if_FtPVb';
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+    }
 
     function api(path, opts = {}) {
       return fetch(SUPABASE_URL + '/rest/v1/' + path, {
@@ -75,7 +82,7 @@
       });
 
       if (Array.isArray(res) && res.length) {
-        localStorage.setItem('nickname', nick);
+        try { localStorage.setItem('nickname', nick); } catch(e) {}
         window.location.href = 'room.html?code=' + code;
       } else {
         err.textContent = 'Failed to create room. Try again.';
@@ -94,7 +101,7 @@
 
       const res = await api('rooms?code=eq.' + code + '&select=id,code');
       if (Array.isArray(res) && res.length) {
-        localStorage.setItem('nickname', nick);
+        try { localStorage.setItem('nickname', nick); } catch(e) {}
         window.location.href = 'room.html?code=' + code;
       } else {
         err.textContent = 'Room not found. Check the code.';
@@ -102,7 +109,6 @@
       }
     }
 
-    // Allow Enter key
     document.getElementById('teamName').addEventListener('keydown', e => { if (e.key === 'Enter') createRoom(); });
     document.getElementById('yourName').addEventListener('keydown', e => { if (e.key === 'Enter') createRoom(); });
     document.getElementById('roomCode').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
