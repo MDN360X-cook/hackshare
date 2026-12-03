@@ -92,11 +92,6 @@ body {
   box-shadow: var(--shadow);
   transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
 }
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
-  border-color: var(--border-hover);
-}
 .card h2 {
   font-size: 1.25rem;
   font-weight: 600;
@@ -111,6 +106,7 @@ input, button {
   border: none;
   outline: none;
   border-radius: var(--radius-sm);
+  -webkit-tap-highlight-color: transparent;
 }
 
 input {
@@ -123,7 +119,6 @@ input {
   transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
 }
 input::placeholder { color: var(--text3); }
-input:hover { border-color: var(--border-hover); }
 input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-glow);
@@ -138,18 +133,12 @@ input:focus {
   color: #fff;
   font-weight: 600;
   cursor: pointer;
-  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+  transition: background var(--transition), transform 150ms ease-out, box-shadow var(--transition);
   box-shadow: var(--shadow-sm);
-  /* hit area: min 44px tall */
   min-height: 44px;
 }
-.btn:hover {
-  background: var(--accent-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px var(--accent-glow);
-}
-.btn:active {
-  transform: translateY(0px);
+.btn:not(:disabled):active {
+  transform: scale(0.96);
   box-shadow: var(--shadow-sm);
 }
 .btn:focus-visible {
@@ -169,14 +158,7 @@ input:focus {
   color: var(--text2);
   box-shadow: none;
 }
-.btn-outline:hover {
-  background: var(--accent-glow);
-  border-color: var(--accent);
-  color: var(--accent-hover);
-  box-shadow: none;
-  transform: translateY(-1px);
-}
-.btn-outline:active { transform: translateY(0); }
+.btn-outline:not(:disabled):active { transform: scale(0.96); }
 .btn-outline:focus-visible {
   outline: 2px solid var(--accent-hover);
   outline-offset: 2px;
@@ -232,11 +214,6 @@ input:focus {
   outline: 2px solid var(--accent-hover);
   outline-offset: 2px;
 }
-.room-code:hover {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-glow);
-  background: var(--surface3);
-}
 .room-code .label {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   font-size: 0.7rem;
@@ -263,12 +240,6 @@ input:focus {
   outline: 2px solid var(--accent-hover);
   outline-offset: 2px;
 }
-.upload-area:hover {
-  border-color: var(--border-hover);
-  background: var(--surface2);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow);
-}
 .upload-area.drag-over {
   border-color: var(--accent);
   background: var(--surface2);
@@ -281,7 +252,6 @@ input:focus {
   display: block;
   transition: transform var(--transition);
 }
-.upload-area:hover .icon { transform: translateY(-2px); }
 .upload-area p { color: var(--text2); text-wrap: pretty; }
 .upload-area p strong { color: var(--text); }
 
@@ -345,16 +315,10 @@ input:focus {
   padding: 14px 16px;
   background: var(--surface);
   border: 1px solid var(--border);
-  /* concentric radius: outer 12 = inner 6 + padding ~6 */
   border-radius: var(--radius);
   margin-bottom: 8px;
   transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
   animation: fadeSlideIn 0.3s ease-out both;
-}
-.file-item:hover {
-  border-color: var(--border-hover);
-  box-shadow: var(--shadow-sm);
-  transform: translateX(2px);
 }
 
 .file-icon {
@@ -394,23 +358,13 @@ input:focus {
   cursor: pointer;
   border: 1px solid var(--border);
   border-radius: 6px;
-  transition: all var(--transition);
+  transition: border-color var(--transition), color var(--transition), background var(--transition), transform 150ms ease-out;
   min-height: 36px;
 }
-.file-actions button:hover {
-  border-color: var(--accent);
-  color: var(--accent-hover);
-  background: var(--accent-glow);
-}
-.file-actions button:active { transform: scale(0.97); }
+.file-actions button:active { transform: scale(0.96); }
 .file-actions button:focus-visible {
   outline: 2px solid var(--accent-hover);
   outline-offset: 2px;
-}
-.file-actions .delete-btn:hover {
-  border-color: var(--red);
-  color: var(--red);
-  background: var(--red-glow);
 }
 
 .empty-state {
@@ -455,7 +409,7 @@ input:focus {
   font-size: 0.9rem;
   transform: translateY(80px) scale(0.95);
   opacity: 0;
-  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
   z-index: 100;
   box-shadow: 0 8px 24px rgba(0,0,0,0.4);
   pointer-events: none;
@@ -464,6 +418,7 @@ input:focus {
   transform: translateY(0) scale(1);
   opacity: 1;
   pointer-events: auto;
+  transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1), opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* --- Animations --- */
@@ -472,9 +427,74 @@ input:focus {
   to { opacity: 1; transform: translateY(0); }
 }
 
+.landing h1 { animation: fadeSlideIn 0.3s ease-out; }
+.landing p.sub { animation: fadeSlideIn 0.4s ease-out; }
 .landing .cards { animation: fadeSlideIn 0.5s ease-out; }
-.landing h1 { animation: fadeSlideIn 0.4s ease-out; }
-.landing p.sub { animation: fadeSlideIn 0.45s ease-out; }
+
+/* --- Hover (pointer devices only) --- */
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--border-hover);
+  }
+  input:hover { border-color: var(--border-hover); }
+  .btn:not(:disabled):hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px var(--accent-glow);
+  }
+  .btn:not(:disabled):hover:active {
+    transform: scale(0.96);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-outline:not(:disabled):hover {
+    background: var(--accent-glow);
+    border-color: var(--accent);
+    color: var(--accent-hover);
+    box-shadow: none;
+    transform: translateY(-1px);
+  }
+  .btn-outline:not(:disabled):hover:active {
+    transform: scale(0.96);
+  }
+  .room-code:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+    background: var(--surface3);
+  }
+  .upload-area:hover {
+    border-color: var(--border-hover);
+    background: var(--surface2);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+  }
+  .upload-area:hover .icon { transform: translateY(-2px); }
+  .file-item:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--shadow-sm);
+    transform: translateX(2px);
+  }
+  .file-actions button:hover {
+    border-color: var(--accent);
+    color: var(--accent-hover);
+    background: var(--accent-glow);
+  }
+  .file-actions .delete-btn:hover {
+    border-color: var(--red);
+    color: var(--red);
+    background: var(--red-glow);
+  }
+}
+
+/* --- Reduced motion --- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 
 /* --- Mobile --- */
 @media (max-width: 600px) {
