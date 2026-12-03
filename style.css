@@ -2,7 +2,6 @@
 
 :root {
   --bg: #0a0b10;
-  --bg2: #0f1117;
   --surface: #161922;
   --surface2: #1e2230;
   --surface3: #282d3e;
@@ -10,7 +9,7 @@
   --border-hover: #3d4463;
   --text: #eaecf5;
   --text2: #7f849c;
-  --text3: #565b73;
+  --text3: #6e7490;
   --accent: #7c6df0;
   --accent-hover: #9589f5;
   --accent-glow: rgba(124, 109, 240, 0.15);
@@ -178,6 +177,10 @@ input:focus {
   transform: translateY(-1px);
 }
 .btn-outline:active { transform: translateY(0); }
+.btn-outline:focus-visible {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 2px;
+}
 
 .error {
   color: var(--red);
@@ -225,6 +228,10 @@ input:focus {
   transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
   user-select: all;
 }
+.room-code:focus-visible {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 2px;
+}
 .room-code:hover {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-glow);
@@ -251,6 +258,10 @@ input:focus {
   margin-bottom: 28px;
   background: var(--surface);
   position: relative;
+}
+.upload-area:focus-visible {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 2px;
 }
 .upload-area:hover {
   border-color: var(--border-hover);
@@ -392,6 +403,10 @@ input:focus {
   background: var(--accent-glow);
 }
 .file-actions button:active { transform: scale(0.97); }
+.file-actions button:focus-visible {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 2px;
+}
 .file-actions .delete-btn:hover {
   border-color: var(--red);
   color: var(--red);
