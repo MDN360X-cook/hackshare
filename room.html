@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HackShare — Room</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="room-page">
+    <!-- Header -->
+    <div class="room-header">
+      <div>
+        <h1 id="roomName">Loading...</h1>
+        <div class="room-code" id="codeBox" onclick="copyCode()" title="Click to copy">
+          <span class="label">CODE</span>
+          <span id="codeText">------</span>
+          <span class="copied" id="copiedMsg" style="display:none">✓ Copied!</span>
+        </div>
+      </div>
+      <a href="index.html" class="btn btn-outline" style="width:auto; padding:8px 20px; font-size:0.85rem;">← Back</a>
+    </div>
+
+    <!-- Nickname -->
+    <div class="nickname-bar">
+      👤 Sharing as: <input type="text" id="nickname" placeholder="Your nickname" maxlength="20">
+    </div>
+
+    <!-- Upload -->
+    <div class="upload-area" id="uploadArea">
+      <div class="icon">📤</div>
+      <p><strong>Drop files here</strong> or click to browse</p>
+      <p style="font-size:0.85rem; margin-top:4px;">Any file type, up to 50 MB</p>
+      <input type="file" id="fileInput" multiple hidden>
+    </div>
+
+    <div class="upload-progress" id="uploadProgress">
+      <span id="uploadFileName">Uploading...</span>
+      <div class="progress-bar"><div class="progress-bar-fill" id="progressFill"></div></div>
+    </div>
+
+    <!-- File list -->
+    <div class="section-title">
+      📂 Shared Files <span class="count" id="fileCount">0</span>
+    </div>
+    <ul class="file-list" id="fileList">
+      <li class="empty-state" id="emptyState">
+        <div class="icon">📭</div>
+        <p>No files yet. Upload something!</p>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // --- Config ---
+    const SUPABASE_URL = 'https://rcxmtjswdlsrlfakzvmu.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_POPydw7i9UNnLmaQtfFOiw_if_FtPVb';
+
+    // --- State ---
+    let roomId = null;
+    let roomCode = new URLSearchParams(location.search).get('code');
+    if (!roomCode) { location.href = 'index.html'; }
+
+    const nickname = document.getElementById('nickname');
+    try { nickname.value = localStorage.getItem('nickname') || 'Anonymous'; } catch(e) { nickname.value = 'Anonymous'; }
+    nickname.addEventListener('change', () => {
+      try { localStorage.setItem('nickname', nickname.value); } catch(e) {}
+    });
+
+    // --- Supabase helpers ---
+    function api(path, opts = {}) {
+      return fetch(SUPABASE_URL + '/rest/v1/' + path, {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': opts.prefer || 'return=representation',
+          ...opts.headers
+        },
+        method: opts.method || 'GET',
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+      });
+    }
+
+    function storageUrl(path) {
+      return SUPABASE_URL + '/storage/v1/object/public/hackshare/' + path;
+    }
+
+    // --- Load room ---
+    async function loadRoom() {
+      const res = await api('rooms?code=eq.' + roomCode + '&select=id,name,code');
+      const rooms = await res.json();
+      if (!rooms.length) { alert('Room not found'); location.href = 'index.html'; return; }
+
+      const room = rooms[0];
+      roomId = room.id;
+      document.getElementById('roomName').textContent = room.name;
+      document.getElementById('codeText').textContent = room.code;
+      document.title = 'HackShare — ' + room.name;
+
+      await loadFiles();
+      subscribeRealtime();
+    }
+
+    // --- Load files ---
+    async function loadFiles() {
+      const res = await api('files?room_id=eq.' + roomId + '&order=created_at.desc&select=*');
+      const files = await res.json();
+      renderFiles(files);
+    }
+
+    function renderFiles(files) {
+      const list = document.getElementById('fileList');
+      const empty = document.getElementById('emptyState');
+      document.getElementById('fileCount').textContent = files.length;
+
+      if (!files.length) {
+        list.innerHTML = '';
+        list.appendChild(empty);
+        empty.style.display = '';
+        return;
+      }
+
+      empty.style.display = 'none';
+      list.innerHTML = files.map(f => `
+        <li class="file-item" data-id="${f.id}">
+          <span class="file-icon">${fileIcon(f.type)}</span>
+          <div class="file-info">
+            <div class="file-name" title="${esc(f.name)}">${esc(f.name)}</div>
+            <div class="file-meta">${formatSize(f.size)} · ${esc(f.uploaded_by)} · ${timeAgo(f.created_at)}</div>
+          </div>
+          <div class="file-actions">
+            <button onclick="downloadFile('${esc(f.storage_path)}', '${esc(f.name)}')">⬇ Download</button>
+            <button class="delete-btn" onclick="deleteFile('${f.id}', '${esc(f.storage_path)}')">✕</button>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    // --- Upload ---
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+    uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+    uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+    uploadArea.addEventListener('drop', e => {
+      e.preventDefault();
+      uploadArea.classList.remove('drag-over');
+      handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+    async function handleFiles(fileList) {
+      for (const file of fileList) {
+        await uploadFile(file);
+      }
+      fileInput.value = '';
+    }
+
+    async function uploadFile(file) {
+      const prog = document.getElementById('uploadProgress');
+      const fill = document.getElementById('progressFill');
+      const fname = document.getElementById('uploadFileName');
+
+      prog.classList.add('active');
+      fname.textContent = 'Uploading ' + file.name + '...';
+      fill.style.width = '30%';
+
+      // Upload to storage
+      const path = roomCode + '/' + Date.now() + '-' + file.name;
+      const uploadRes = await fetch(SUPABASE_URL + '/storage/v1/object/hackshare/' + encodeURIComponent(path), {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'x-upsert': 'true'
+        },
+        body: file
+      });
+
+      fill.style.width = '70%';
+
+      if (!uploadRes.ok) {
+        toast('Upload failed: ' + file.name, true);
+        prog.classList.remove('active');
+        return;
+      }
+
+      // Save metadata
+      await api('files', {
+        method: 'POST',
+        body: {
+          room_id: roomId,
+          name: file.name,
+          size: file.size,
+          type: file.type || 'application/octet-stream',
+          storage_path: path,
+          uploaded_by: nickname.value || 'Anonymous'
+        }
+      });
+
+      fill.style.width = '100%';
+      toast('✓ Uploaded ' + file.name);
+      setTimeout(() => { prog.classList.remove('active'); fill.style.width = '0%'; }, 800);
+    }
+
+    // --- Download ---
+    function downloadFile(path, name) {
+      const a = document.createElement('a');
+      a.href = storageUrl(path);
+      a.download = name;
+      a.target = '_blank';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    // --- Delete ---
+    async function deleteFile(id, path) {
+      if (!confirm('Delete this file?')) return;
+
+      // Delete from storage
+      await fetch(SUPABASE_URL + '/storage/v1/object/hackshare/' + encodeURIComponent(path), {
+        method: 'DELETE',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+      });
+
+      // Delete metadata
+      await api('files?id=eq.' + id, { method: 'DELETE' });
+      toast('File deleted');
+      await loadFiles();
+    }
+
+    // --- Realtime ---
+    function subscribeRealtime() {
+      // ponytail: Supabase Realtime over native WebSocket, no JS client lib needed
+      const url = SUPABASE_URL.replace('https://', 'wss://') + '/realtime/v1/websocket?apikey=' + SUPABASE_KEY + '&vsn=1.0.0';
+      const ws = new WebSocket(url);
+
+      ws.onopen = () => {
+        // Join the realtime channel for the files table
+        ws.send(JSON.stringify({
+          topic: 'realtime:public:files',
+          event: 'phx_join',
+          payload: { config: { broadcast: { self: true }, postgres_changes: [{ event: '*', schema: 'public', table: 'files', filter: 'room_id=eq.' + roomId }] } },
+          ref: '1'
+        }));
+
+        // Heartbeat every 30s to keep connection alive
+        setInterval(() => {
+          ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: 'hb' }));
+        }, 30000);
+      };
+
+      ws.onmessage = (e) => {
+        const msg = JSON.parse(e.data);
+        if (msg.event === 'postgres_changes') {
+          loadFiles(); // Reload on any change
+        }
+      };
+
+      ws.onclose = () => { setTimeout(subscribeRealtime, 3000); }; // Auto-reconnect
+    }
+
+    // --- Helpers ---
+    function fileIcon(type) {
+      if (!type) return '📄';
+      if (type.startsWith('image/')) return '🖼️';
+      if (type.startsWith('video/')) return '🎬';
+      if (type.startsWith('audio/')) return '🎵';
+      if (type.includes('pdf')) return '📕';
+      if (type.includes('zip') || type.includes('rar') || type.includes('tar')) return '📦';
+      if (type.includes('sheet') || type.includes('csv') || type.includes('excel')) return '📊';
+      if (type.includes('presentation') || type.includes('powerpoint')) return '📽️';
+      if (type.includes('document') || type.includes('word')) return '📝';
+      if (type.includes('text') || type.includes('json') || type.includes('javascript') || type.includes('python')) return '💻';
+      return '📄';
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function timeAgo(ts) {
+      const diff = Date.now() - new Date(ts).getTime();
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return 'just now';
+      if (mins < 60) return mins + 'm ago';
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return hrs + 'h ago';
+      return Math.floor(hrs / 24) + 'd ago';
+    }
+
+    function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+    function copyCode() {
+      navigator.clipboard.writeText(roomCode).then(() => {
+        document.getElementById('copiedMsg').style.display = 'inline';
+        setTimeout(() => { document.getElementById('copiedMsg').style.display = 'none'; }, 2000);
+      });
+    }
+
+    function toast(msg, isError) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = isError ? 'var(--red)' : 'var(--green)';
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    // --- Init ---
+    loadRoom();
+  </script>
+</body>
+</html>

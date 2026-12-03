@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HackShare — Team File Sharing</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="landing">
+    <h1>📁 Hack<span>Share</span></h1>
+    <p class="sub">Drop files, your team sees them instantly. No WhatsApp needed.</p>
+
+    <div class="cards">
+      <!-- Create Room -->
+      <div class="card">
+        <h2>🚀 Create a Room</h2>
+        <input type="text" id="teamName" placeholder="Team name" maxlength="40">
+        <input type="text" id="yourName" placeholder="Your nickname" maxlength="20">
+        <button class="btn" id="createBtn" onclick="createRoom()">Create Room</button>
+        <div class="error" id="createError"></div>
+      </div>
+
+      <!-- Join Room -->
+      <div class="card">
+        <h2>🔗 Join a Room</h2>
+        <input type="text" id="roomCode" placeholder="Room code (e.g. ABC123)" maxlength="6"
+               style="text-transform:uppercase; letter-spacing:3px; text-align:center; font-family:monospace; font-size:1.2rem;">
+        <input type="text" id="joinName" placeholder="Your nickname" maxlength="20">
+        <button class="btn btn-outline" id="joinBtn" onclick="joinRoom()">Join Room</button>
+        <div class="error" id="joinError"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/uuid/8.3.2/uuid.min.js"></script>
+  <script>
+    const SUPABASE_URL = 'https://rcxmtjswdlsrlfakzvmu.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_POPydw7i9UNnLmaQtfFOiw_if_FtPVb';
+
+    function api(path, opts = {}) {
+      return fetch(SUPABASE_URL + '/rest/v1/' + path, {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': opts.prefer || 'return=representation',
+          ...opts.headers
+        },
+        method: opts.method || 'GET',
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+      }).then(r => r.json());
+    }
+
+    function genCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    async function createRoom() {
+      const name = document.getElementById('teamName').value.trim();
+      const nick = document.getElementById('yourName').value.trim() || 'Anonymous';
+      const err = document.getElementById('createError');
+      if (!name) { err.textContent = 'Enter a team name'; return; }
+
+      document.getElementById('createBtn').disabled = true;
+      err.textContent = '';
+
+      const code = genCode();
+      const res = await api('rooms', {
+        method: 'POST',
+        body: { code, name }
+      });
+
+      if (Array.isArray(res) && res.length) {
+        localStorage.setItem('nickname', nick);
+        window.location.href = 'room.html?code=' + code;
+      } else {
+        err.textContent = 'Failed to create room. Try again.';
+        document.getElementById('createBtn').disabled = false;
+      }
+    }
+
+    async function joinRoom() {
+      const code = document.getElementById('roomCode').value.trim().toUpperCase();
+      const nick = document.getElementById('joinName').value.trim() || 'Anonymous';
+      const err = document.getElementById('joinError');
+      if (!code || code.length < 4) { err.textContent = 'Enter the room code'; return; }
+
+      document.getElementById('joinBtn').disabled = true;
+      err.textContent = '';
+
+      const res = await api('rooms?code=eq.' + code + '&select=id,code');
+      if (Array.isArray(res) && res.length) {
+        localStorage.setItem('nickname', nick);
+        window.location.href = 'room.html?code=' + code;
+      } else {
+        err.textContent = 'Room not found. Check the code.';
+        document.getElementById('joinBtn').disabled = false;
+      }
+    }
+
+    // Allow Enter key
+    document.getElementById('teamName').addEventListener('keydown', e => { if (e.key === 'Enter') createRoom(); });
+    document.getElementById('yourName').addEventListener('keydown', e => { if (e.key === 'Enter') createRoom(); });
+    document.getElementById('roomCode').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
+    document.getElementById('joinName').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
+  </script>
+</body>
+</html>
