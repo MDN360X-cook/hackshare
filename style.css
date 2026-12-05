@@ -226,6 +226,29 @@ input:focus {
 }
 .copied { color: var(--green); font-size: 0.8rem; font-weight: 600; }
 
+/* --- Text share --- */
+.text-share { margin-bottom: 20px; }
+.text-share textarea {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.9rem;
+  resize: vertical;
+  margin-bottom: 8px;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+}
+.text-share textarea::placeholder { color: var(--text3); }
+.text-share textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+  background: var(--surface3);
+}
+
 /* --- Upload area --- */
 .upload-area {
   border: 2px dashed var(--border);
@@ -355,6 +378,11 @@ input:focus {
   margin-top: 2px;
   font-variant-numeric: tabular-nums;
 }
+.file-uploader {
+  font-size: 0.7rem;
+  color: var(--text3);
+  margin-top: 2px;
+}
 
 .file-card-actions {
   display: flex;
@@ -445,7 +473,7 @@ input:focus {
     color: var(--text2);
     background: rgba(255,255,255,0.03);
   }
-  input:hover { border-color: var(--border-hover); }
+  input:hover, .text-share textarea:hover { border-color: var(--border-hover); }
   .btn:not(:disabled):hover {
     background: var(--accent-hover);
     transform: translateY(-1px);

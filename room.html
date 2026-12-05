@@ -16,11 +16,15 @@
           <span class="copied" id="copiedMsg" style="display:none">Copied</span>
         </button>
       </div>
-      <a href="index.html" class="btn btn-outline" style="width:auto; padding:8px 20px; font-size:0.85rem;">Back</a>
     </div>
 
     <div class="nickname-bar">
       Sharing as <input type="text" id="nickname" placeholder="Your name" maxlength="20">
+    </div>
+
+    <div class="text-share">
+      <textarea id="textShare" placeholder="Paste text to share..." rows="3"></textarea>
+      <button class="btn btn-outline" style="width:auto; padding:8px 20px; font-size:0.85rem;" onclick="shareText()">Share text</button>
     </div>
 
     <div class="upload-area" id="uploadArea">
@@ -123,6 +127,7 @@
           <div class="file-card-info">
             <div class="file-name" title="${esc(f.name)}">${esc(f.name)}</div>
             <div class="file-meta">${formatSize(f.size)} · ${timeAgo(f.created_at)}</div>
+            <div class="file-uploader">by ${esc(f.uploaded_by)}</div>
           </div>
           <div class="file-card-actions">
             <button onclick="downloadFile('${esc(f.storage_path)}', '${esc(f.name)}')">Download</button>
@@ -144,6 +149,15 @@
       handleFiles(e.dataTransfer.files);
     });
     fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+    function shareText() {
+      const ta = document.getElementById('textShare');
+      const text = ta.value.trim();
+      if (!text) return;
+      const file = new File([text], 'note-' + Date.now() + '.txt', { type: 'text/plain' });
+      uploadFile(file);
+      ta.value = '';
+    }
 
     async function handleFiles(fileList) {
       for (const file of fileList) {
