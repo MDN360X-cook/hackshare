@@ -150,6 +150,14 @@
     });
     fileInput.addEventListener('change', () => handleFiles(fileInput.files));
 
+    document.addEventListener('paste', (e) => {
+      const files = e.clipboardData && e.clipboardData.files;
+      if (files && files.length) {
+        e.preventDefault();
+        handleFiles(files);
+      }
+    });
+
     function shareText() {
       const ta = document.getElementById('textShare');
       const text = ta.value.trim();
