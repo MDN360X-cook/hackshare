@@ -121,6 +121,9 @@
         const preview = isImage
           ? `<img src="${storageUrl(f.storage_path)}" alt="${esc(f.name)}" loading="lazy">`
           : `<span class="file-preview-label">${fileIcon(f.type)}</span>`;
+        const copyBtn = isTextType(f.type)
+          ? `<button onclick="copyFileContent('${esc(f.storage_path)}')">Copy</button>`
+          : '';
         return `
         <div class="file-card" data-id="${f.id}">
           <div class="file-preview">${preview}</div>
@@ -131,6 +134,7 @@
           </div>
           <div class="file-card-actions">
             <button onclick="downloadFile('${esc(f.storage_path)}', '${esc(f.name)}')">Download</button>
+            ${copyBtn}
             <button class="delete-btn" onclick="deleteFile('${f.id}', '${esc(f.storage_path)}')">Delete</button>
           </div>
         </div>`;
@@ -217,6 +221,23 @@
       fill.style.width = '100%';
       toast('Uploaded ' + file.name);
       setTimeout(() => { prog.classList.remove('active'); fill.style.width = '0%'; }, 800);
+    }
+
+    function isTextType(type) {
+      if (!type) return false;
+      return type.startsWith('text/') || type.includes('json') || type.includes('javascript')
+        || type.includes('python') || type.includes('xml') || type.includes('csv');
+    }
+
+    async function copyFileContent(path) {
+      try {
+        const res = await fetch(storageUrl(path));
+        const text = await res.text();
+        await navigator.clipboard.writeText(text);
+        toast('Copied to clipboard');
+      } catch (e) {
+        toast('Copy failed', true);
+      }
     }
 
     function downloadFile(path, name) {
